@@ -8,5 +8,16 @@
   "homepage": "https://www.vilopa.in/scan/",
   "repository": "https://github.com/vnigoated/dpdp_scanner",
   "license": "Apache-2.0",
-  "keywords": ["dpdp", "privacy", "personal-data", "pii", "erasure", "india", "compliance", "postgres", "mysql"]
+  "keywords": [
+    "dpdp",
+    "privacy",
+    "personal-data",
+    "pii",
+    "erasure",
+    "india",
+    "compliance",
+    "postgres",
+    "mysql"
+  ],
+  "icon": "./icon.png"
 }
