@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPDP engineering readiness check</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --card: #ffffff; --ink: #1d1d1b; --muted: #66645f; --line: #e6e3dd;
+    --ok: #1f7a4d; --ok-bg: #e5f3eb; --warn: #8a5a00; --warn-bg: #fbf0d9;
+    --gap: #a5281b; --gap-bg: #fbe5e1; --unk: #55575c; --unk-bg: #eceef0; --accent: #2b5fd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --card: #1f1f1d; --ink: #ecebe7; --muted: #a3a19b; --line: #34332f;
+      --ok: #6fd3a0; --ok-bg: #173826; --warn: #f0c060; --warn-bg: #3a2d10;
+      --gap: #ff8f80; --gap-bg: #431c17; --unk: #c2c4c8; --unk-bg: #2c2d30; --accent: #8fb0ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 19px; margin: 40px 0 6px; }
+  .sub { color: var(--muted); margin: 0; }
+  .lede { font-size: 18px; margin: 24px 0 0; max-width: 68ch; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0 0; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--muted); font-size: 13px; }
+  .intro { color: var(--muted); margin: 0 0 14px; max-width: 70ch; }
+  .check { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin: 0 0 10px; display: grid; grid-template-columns: 96px 1fr; gap: 4px 14px; }
+  .check .q { font-weight: 600; }
+  .check .area { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .check p { margin: 2px 0 0; }
+  .check .next { color: var(--muted); }
+  .check .next::before { content: "Next: "; font-weight: 600; color: var(--ink); }
+  .pill { align-self: start; justify-self: start; font-size: 12px; font-weight: 700; padding: 3px 10px;
+    border-radius: 999px; letter-spacing: .02em; grid-row: span 4; }
+  .pill.ok { color: var(--ok); background: var(--ok-bg); }
+  .pill.warn { color: var(--warn); background: var(--warn-bg); }
+  .pill.gap { color: var(--gap); background: var(--gap-bg); }
+  .pill.unknown { color: var(--unk); background: var(--unk-bg); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code { font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: 10px; padding: 12px 16px; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer p { margin: 0 0 8px; max-width: 75ch; }
+  @media (max-width: 560px) { .check { grid-template-columns: 1fr; } .pill { grid-row: auto; } }
+  @media print {
+    body { background: #fff; }
+    .kpi, .check, table { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>DPDP engineering readiness check</h1>
+  <p class="sub">sqlite database · 2 Dec 2026, 13:50 UTC</p>
+
+  <p class="lede">Personal data found in 6 tables (13 columns). 92% of personal-data columns can be traced to a person; 1 table cannot, and would be missed by an erasure request.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>6</b><span>of 8 tables hold personal data</span></div>
+    <div class="kpi"><b>13</b><span>personal-data columns</span></div>
+    <div class="kpi"><b>92%</b><span>of them traceable to one person</span></div>
+    <div class="kpi"><b>3</b><span>columns with government or payment IDs</span></div>
+    <div class="kpi"><b>40</b><span>people in <code>users</code></span></div>
+  </div>
+
+  <h2>Checklist</h2>
+  <p class="intro">What the scan could check, and what it could not. "Can't tell" items need an answer from your team.</p>
+  
+  <div class="check">
+    <span class="pill ok">OK</span>
+    <div class="area">Data map</div>
+    <div class="q">Do you know where personal data is stored in this database?</div>
+    <p>13 personal-data columns found in 6 tables.</p>
+    <p class="next">Review the data map with the engineer who owns each table; remove false matches and add anything missed.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill gap">Gap</span>
+    <div class="area">Erasure</div>
+    <div class="q">Can you erase one person&#39;s data from every table that holds it?</div>
+    <p>1 table with personal data is not linked to users: marketing_leads. A request to erase one person would miss them.</p>
+    <p class="next">Add a user key to these tables, or record why they cannot hold a specific person&#39;s data.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill warn">Check</span>
+    <div class="area">Erasure</div>
+    <div class="q">Are the links between tables and users reliable?</div>
+    <p>1 table is linked only by column name, not a foreign key: support_tickets.</p>
+    <p class="next">Confirm each link with the table owner, or add a foreign key.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill warn">Check</span>
+    <div class="area">Minimisation</div>
+    <div class="q">Do you store government IDs or payment identifiers?</div>
+    <p>Found: orders.payment_upi (UPI IDs), users.aadhaar (Aadhaar numbers), users.pan (PAN).</p>
+    <p class="next">Check you need each one. Aadhaar numbers in particular have their own legal restrictions; confirm with counsel whether you may store them, and mask or tokenise where you can.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill warn">Check</span>
+    <div class="area">Erasure</div>
+    <div class="q">Is personal data hidden in free text (messages, notes)?</div>
+    <p>Phone numbers, emails or IDs appear inside support_tickets.message.</p>
+    <p class="next">Include these columns in erasure and exports; they are easy to forget.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill warn">Check</span>
+    <div class="area">Erasure</div>
+    <div class="q">Does &#34;delete&#34; really remove the data?</div>
+    <p>Soft-delete markers found (users.deleted_at). Rows marked deleted usually still hold the personal data.</p>
+    <p class="next">When a user asks for erasure, overwrite or remove the personal columns too, not only the marker.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill gap">Gap</span>
+    <div class="area">Breach</div>
+    <div class="q">If this database leaked, could you list the affected people within hours?</div>
+    <p>Only partly: unlinked tables (marketing_leads) hold personal data you could not tie to a person quickly.</p>
+    <p class="next">Link those tables to users, then write a 72-hour breach runbook.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill unknown">Can&#39;t tell</span>
+    <div class="area">Retention</div>
+    <div class="q">Is personal data deleted when its purpose ends?</div>
+    <p>Retention periods cannot be seen from the database schema.</p>
+    <p class="next">Write down how long each kind of data is kept and why; schedule deletion for the rest.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill unknown">Can&#39;t tell</span>
+    <div class="area">Vendors</div>
+    <div class="q">Are copies in SaaS tools (CRM, email, analytics, payments) erased too?</div>
+    <p>This scan covers one database only.</p>
+    <p class="next">List every tool that receives user data and how to delete a person in each.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill unknown">Can&#39;t tell</span>
+    <div class="area">Logs &amp; backups</div>
+    <div class="q">Are access logs kept for audit, and do backups expire on a schedule?</div>
+    <p>Logs and backups are outside this scan.</p>
+    <p class="next">Decide log retention and backup expiry, and document them.</p>
+  </div>
+  
+  <div class="check">
+    <span class="pill unknown">Can&#39;t tell</span>
+    <div class="area">User requests</div>
+    <div class="q">Can users ask to access, correct or erase their data, with a published timeline?</div>
+    <p>Request handling cannot be seen from the database.</p>
+    <p class="next">Publish a rights-request page or contact, and track each request to completion with proof.</p>
+  </div>
+  
+
+  <h2>Personal data found, by type</h2>
+  <p class="intro">Found by matching sampled values (with checksums for Aadhaar and card numbers) and column names.</p>
+  
+  <table>
+    <thead><tr><th>Type</th><th class="num">Columns</th><th>Tables</th></tr></thead>
+    <tbody>
+    <tr><td>Email addresses</td><td class="num">2</td><td>marketing_leads, users</td></tr>
+    <tr><td>Aadhaar numbers</td><td class="num">1</td><td>users</td></tr>
+    <tr><td>Addresses</td><td class="num">1</td><td>addresses</td></tr>
+    <tr><td>Dates of birth</td><td class="num">1</td><td>users</td></tr>
+    <tr><td>Gender</td><td class="num">1</td><td>users</td></tr>
+    <tr><td>IP addresses</td><td class="num">1</td><td>login_events</td></tr>
+    <tr><td>Names</td><td class="num">1</td><td>users</td></tr>
+    <tr><td>PAN</td><td class="num">1</td><td>users</td></tr>
+    <tr><td>Personal data inside free text</td><td class="num">1</td><td>support_tickets</td></tr>
+    <tr><td>Phone numbers</td><td class="num">1</td><td>users</td></tr>
+    <tr><td>Pincodes</td><td class="num">1</td><td>addresses</td></tr>
+    <tr><td>UPI IDs</td><td class="num">1</td><td>orders</td></tr>
+    
+    </tbody>
+  </table>
+  
+
+  <h2>Government and payment identifiers</h2>
+  
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th class="num">Rows in table</th><th>Traceable to a person</th></tr></thead>
+    <tbody>
+    <tr><td><code>orders.payment_upi</code></td><td>UPI IDs</td><td class="num">76</td><td>Yes</td></tr>
+    <tr><td><code>users.aadhaar</code></td><td>Aadhaar numbers</td><td class="num">40</td><td>Yes</td></tr>
+    <tr><td><code>users.pan</code></td><td>PAN</td><td class="num">40</td><td>Yes</td></tr>
+    
+    </tbody>
+  </table>
+  
+
+  <h2>Tables an erasure request would miss</h2>
+  <p class="intro">These hold personal data but have no link to <code>users.id</code>, so one person's rows cannot be found in them.</p>
+  
+  <table>
+    <thead><tr><th>Table</th><th>Personal columns</th><th class="num">Rows</th></tr></thead>
+    <tbody>
+    <tr><td><code>marketing_leads</code></td><td>contact_email</td><td class="num">10</td></tr>
+    
+    </tbody>
+  </table>
+  
+
+  
+  <h2>Personal data inside free text</h2>
+  <table>
+    <thead><tr><th>Column</th><th>Found inside</th><th class="num">Rows in table</th></tr></thead>
+    <tbody>
+    <tr><td><code>support_tickets.message</code></td><td>Phone numbers</td><td class="num">20</td></tr>
+    
+    </tbody>
+  </table>
+  
+
+  <h2>How each table links to a person</h2>
+  <p class="intro">The user table is <code>users</code>, keyed by <code>id</code>. Links marked "check" were guessed from a column name.</p>
+  <table>
+    <thead><tr><th>Table</th><th>Link</th><th>Personal columns</th><th class="num">Rows</th></tr></thead>
+    <tbody>
+    <tr><td><code>addresses</code></td><td>user_id = users.id</td><td>line1, pincode</td><td class="num">57</td></tr>
+    <tr><td><code>login_events</code></td><td>user_id = users.id</td><td>ip_address</td><td class="num">80</td></tr>
+    <tr><td><code>order_items</code></td><td>order_id -&gt; orders.id</td><td><span class="muted">none</span></td><td class="num">143</td></tr>
+    <tr><td><code>orders</code></td><td>user_id = users.id</td><td>payment_upi</td><td class="num">76</td></tr>
+    <tr><td><code>support_tickets</code></td><td>customer_id = users.id <span class="muted">(check)</span></td><td>message</td><td class="num">20</td></tr>
+    <tr><td><code>users</code></td><td>subject (id)</td><td>aadhaar, dob, email, full_name, gender, pan, phone</td><td class="num">40</td></tr>
+    
+    </tbody>
+  </table>
+
+  <footer>
+    <p>Made by dpdp-scan, run inside your own environment. Sampled values were checked in memory and discarded: this report contains table names, column names and row counts only, and nothing was sent anywhere.</p>
+    <p>It covers one database. SaaS tools, logs, backups and files are not included. Detection is automatic and can miss or over-match columns; review it with the engineers who own the data.</p>
+    <p>This is an engineering check, not legal advice. It describes obligations of the Digital Personal Data Protection Act and Rules in plain words; confirm exact requirements and deadlines against the official text and with counsel.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPDP engineering readiness check</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --card: #ffffff; --ink: #1d1d1b; --muted: #66645f; --line: #e6e3dd;
+    --ok: #1f7a4d; --ok-bg: #e5f3eb; --warn: #8a5a00; --warn-bg: #fbf0d9;
+    --gap: #a5281b; --gap-bg: #fbe5e1; --unk: #55575c; --unk-bg: #eceef0; --accent: #2b5fd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --card: #1f1f1d; --ink: #ecebe7; --muted: #a3a19b; --line: #34332f;
+      --ok: #6fd3a0; --ok-bg: #173826; --warn: #f0c060; --warn-bg: #3a2d10;
+      --gap: #ff8f80; --gap-bg: #431c17; --unk: #c2c4c8; --unk-bg: #2c2d30; --accent: #8fb0ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 19px; margin: 40px 0 6px; }
+  .sub { color: var(--muted); margin: 0; }
+  .lede { font-size: 18px; margin: 24px 0 0; max-width: 68ch; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0 0; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--muted); font-size: 13px; }
+  .intro { color: var(--muted); margin: 0 0 14px; max-width: 70ch; }
+  .check { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin: 0 0 10px; display: grid; grid-template-columns: 96px 1fr; gap: 4px 14px; }
+  .check .q { font-weight: 600; }
+  .check .area { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .check p { margin: 2px 0 0; }
+  .check .next { color: var(--muted); }
+  .check .next::before { content: "Next: "; font-weight: 600; color: var(--ink); }
+  .pill { align-self: start; justify-self: start; font-size: 12px; font-weight: 700; padding: 3px 10px;
+    border-radius: 999px; letter-spacing: .02em; grid-row: span 4; }
+  .pill.ok { color: var(--ok); background: var(--ok-bg); }
+  .pill.warn { color: var(--warn); background: var(--warn-bg); }
+  .pill.gap { color: var(--gap); background: var(--gap-bg); }
+  .pill.unknown { color: var(--unk); background: var(--unk-bg); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code { font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: 10px; padding: 12px 16px; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer p { margin: 0 0 8px; max-width: 75ch; }
+  @media (max-width: 560px) { .check { grid-template-columns: 1fr; } .pill { grid-row: auto; } }
+  @media print {
+    body { background: #fff; }
+    .kpi, .check, table { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>DPDP engineering readiness check</h1>
+  <p class="sub">{{.Dialect}} database{{if .Schema}} · schema <code>{{.Schema}}</code>{{end}} · {{.GeneratedAt}}</p>
+
+  <p class="lede">{{.Summary}}</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>{{.PersonalTables}}</b><span>of {{.TablesScanned}} tables hold personal data</span></div>
+    <div class="kpi"><b>{{.PersonalColumns}}</b><span>personal-data columns</span></div>
+    <div class="kpi"><b>{{.CoveragePct}}%</b><span>of them traceable to one person</span></div>
+    <div class="kpi"><b>{{len .HighRisk}}</b><span>columns with government or payment IDs</span></div>
+    <div class="kpi"><b>{{rows .SubjectRows}}</b><span>people in <code>{{.Subject.Table}}</code></span></div>
+  </div>
+
+  <h2>Checklist</h2>
+  <p class="intro">What the scan could check, and what it could not. "Can't tell" items need an answer from your team.</p>
+  {{range .Checks}}
+  <div class="check">
+    <span class="pill {{.Status}}">{{statusLabel .Status}}</span>
+    <div class="area">{{.Area}}</div>
+    <div class="q">{{.Question}}</div>
+    <p>{{.Finding}}</p>
+    <p class="next">{{.Next}}</p>
+  </div>
+  {{end}}
+
+  <h2>Personal data found, by type</h2>
+  <p class="intro">Found by matching sampled values (with checksums for Aadhaar and card numbers) and column names.</p>
+  {{if .Categories}}
+  <table>
+    <thead><tr><th>Type</th><th class="num">Columns</th><th>Tables</th></tr></thead>
+    <tbody>
+    {{range .Categories}}<tr><td>{{.Label}}</td><td class="num">{{.Columns}}</td><td>{{join .Tables}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="empty">None detected.</p>{{end}}
+
+  <h2>Government and payment identifiers</h2>
+  {{if .HighRisk}}
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th class="num">Rows in table</th><th>Traceable to a person</th></tr></thead>
+    <tbody>
+    {{range .HighRisk}}<tr><td><code>{{.Table}}.{{.Column}}</code></td><td>{{.Label}}</td><td class="num">{{rows .Rows}}</td><td>{{if .Linked}}Yes{{else}}No{{end}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="empty">No Aadhaar, PAN, card or UPI columns detected.</p>{{end}}
+
+  <h2>Tables an erasure request would miss</h2>
+  <p class="intro">These hold personal data but have no link to <code>{{.Subject.Table}}.{{.Subject.Key}}</code>, so one person's rows cannot be found in them.</p>
+  {{if .NotLinked}}
+  <table>
+    <thead><tr><th>Table</th><th>Personal columns</th><th class="num">Rows</th></tr></thead>
+    <tbody>
+    {{range .NotLinked}}<tr><td><code>{{.Table}}</code></td><td>{{join .Columns}}</td><td class="num">{{rows .Rows}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="empty">None: every table with personal data links to a person.</p>{{end}}
+
+  {{if .FreeText}}
+  <h2>Personal data inside free text</h2>
+  <table>
+    <thead><tr><th>Column</th><th>Found inside</th><th class="num">Rows in table</th></tr></thead>
+    <tbody>
+    {{range .FreeText}}<tr><td><code>{{.Table}}.{{.Column}}</code></td><td>{{join .Contains}}</td><td class="num">{{rows .Rows}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{end}}
+
+  <h2>How each table links to a person</h2>
+  <p class="intro">The user table is <code>{{.Subject.Table}}</code>, keyed by <code>{{.Subject.Key}}</code>. Links marked "check" were guessed from a column name.</p>
+  <table>
+    <thead><tr><th>Table</th><th>Link</th><th>Personal columns</th><th class="num">Rows</th></tr></thead>
+    <tbody>
+    {{range .Linked}}<tr><td><code>{{.Table}}</code></td><td>{{.How}}{{if guessed $.Guessed .Table}} <span class="muted">(check)</span>{{end}}</td><td>{{if .Columns}}{{join .Columns}}{{else}}<span class="muted">none</span>{{end}}</td><td class="num">{{rows .Rows}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+
+  <footer>
+    <p>Made by dpdp-scan, run inside your own environment. Sampled values were checked in memory and discarded: this report contains table names, column names and row counts only, and nothing was sent anywhere.</p>
+    <p>It covers one database. SaaS tools, logs, backups and files are not included. Detection is automatic and can miss or over-match columns; review it with the engineers who own the data.</p>
+    <p>This is an engineering check, not legal advice. It describes obligations of the Digital Personal Data Protection Act and Rules in plain words; confirm exact requirements and deadlines against the official text and with counsel.</p>
+  </footer>
+</main>
+</body>
+</html>

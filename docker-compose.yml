@@ -1,0 +1,20 @@
+# Local Postgres and MySQL for testing dpdp-scan against real databases.
+# See CONTRIBUTING.md. The tests create (and reset) demo tables in these databases.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: dpdp
+      POSTGRES_PASSWORD: dpdp
+      POSTGRES_DB: shop
+    ports:
+      - "54329:5432"
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_USER: dpdp
+      MYSQL_PASSWORD: dpdp
+      MYSQL_DATABASE: shop
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "33069:3306"

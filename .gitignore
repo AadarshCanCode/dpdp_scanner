@@ -1,0 +1,12 @@
+# Build output
+/bin/
+/dist/
+/dpdp-scan
+/dpdp-scan.exe
+
+# Local runs
+*.db
+*.sqlite
+datamap.yaml
+dpdp-readiness-report.html
+report.json
