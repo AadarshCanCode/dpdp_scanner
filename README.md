@@ -14,8 +14,8 @@ every table links back to a user, and writes:
 It only reads. Sampled values are checked in memory and thrown away: they are never
 stored, printed or sent anywhere. No account, no network calls, no telemetry.
 
-[See a sample report](docs/sample-readiness-report.html) (made from fake demo data;
-download it and open it in a browser).
+[See a sample report (PDF)](docs/sample-readiness-report.pdf), made from fake demo data.
+The tool itself writes HTML, which you can print to PDF from any browser.
 
 ## Install
 

@@ -57,8 +57,11 @@
   @media (max-width: 560px) { .check { grid-template-columns: 1fr; } .pill { grid-row: auto; } }
   @media print {
     body { background: #fff; }
-    .kpi, .check, table { break-inside: avoid; }
-    h2 { break-after: avoid; }
+    .kpi, .check { break-inside: avoid; }
+    h2, .intro { break-after: avoid; page-break-after: avoid; }
+    h2 { break-before: auto; }
+    table { break-inside: auto; }
+    tr { break-inside: avoid; }
   }
 </style>
 </head>
