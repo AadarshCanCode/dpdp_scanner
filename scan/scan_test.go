@@ -191,3 +191,37 @@ func TestReadOnlyUserSameMap(t *testing.T) {
 		}
 	}
 }
+
+// A plain "name" column in the table that identifies a person is that person's
+// name, even when the table has an unusual name.
+func TestNameInSubjectTable(t *testing.T) {
+	ctx := context.Background()
+	conn, err := db.Open("sqlite://"+filepath.ToSlash(filepath.Join(t.TempDir(), "apps.db")), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	for _, q := range []string{
+		`CREATE TABLE pilot_applications (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, company TEXT)`,
+		`INSERT INTO pilot_applications (name, email, company) VALUES ('Asha Rao', 'asha@example.in', 'Acme'), ('Ravi K', 'ravi@example.in', 'Beta')`,
+		`CREATE TABLE plans (id INTEGER PRIMARY KEY, name TEXT)`,
+	} {
+		if _, err := conn.DB.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	res, err := Run(ctx, conn, Options{SubjectTable: "pilot_applications"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cols := res.Map.Tables["pilot_applications"].Columns
+	if cols["name"] == nil || cols["name"].Category != "name" {
+		t.Errorf("pilot_applications.name not found as a name: %+v", cols["name"])
+	}
+	if cols["email"] == nil {
+		t.Error("pilot_applications.email not found")
+	}
+	if p := res.Map.Tables["plans"]; p != nil && p.Columns["name"] != nil {
+		t.Error("plans.name is not a person's name")
+	}
+}

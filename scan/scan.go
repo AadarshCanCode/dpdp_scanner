@@ -98,6 +98,25 @@ func Run(ctx context.Context, c *db.Conn, opt Options) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
+	// In the table that identifies a person, a plain "name" column is that
+	// person's name, whatever the table is called (e.g. pilot_applications.name).
+	for _, t := range tables {
+		if t.Name != subj {
+			continue
+		}
+		for _, col := range t.Columns {
+			if detect.NormalizeName(col.Name) != "name" || !db.IsTextType(col.Type) || found[subj][col.Name] != nil {
+				continue
+			}
+			if found[subj] == nil {
+				found[subj] = map[string]*datamap.Column{}
+			}
+			found[subj][col.Name] = &datamap.Column{
+				Category: string(detect.Name), Source: "name",
+				Type: col.Type, Nullable: col.Nullable,
+			}
+		}
+	}
 
 	// 3. Work out how every other table links to the subject.
 	links := map[string]*datamap.Link{subj: {Column: key}}

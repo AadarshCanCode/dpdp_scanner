@@ -14,6 +14,8 @@
   `?pgbouncer=true` (now uses the simple protocol, as PgBouncer needs), `?connection_limit=`,
   `?pool_timeout=`. MySQL SSL settings (`sslaccept=strict`, `ssl-mode=REQUIRED`, `ssl=true`)
   are translated; `mysql2://` and `mariadb://` URLs are accepted.
+- Fix: a plain `name` column in the table that identifies a person is now reported as a
+  name, whatever the table is called (found on a real `pilot_applications` table).
 
 - Claude Code plugin `vilopa-dpdp` with the `dpdp-check` skill: runs dpdp-scan and explains
   the report, helps review `datamap.yaml`, and reviews schema and migration files when there is
