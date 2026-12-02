@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.1.1 (2026-12-03)
+
+- Fix: on Postgres, scanning as a read-only user (as recommended) found no primary or
+  foreign keys, so it could not find the user table or any links. Keys are now read from
+  `pg_catalog`, which shows them for every table the user can read. Scans as the owner are
+  unchanged. MySQL was not affected. New test: a read-only scan must match the owner's.
 
 - Claude Code plugin `vilopa-dpdp` with the `dpdp-check` skill: runs dpdp-scan and explains
   the report, helps review `datamap.yaml`, and reviews schema and migration files when there is

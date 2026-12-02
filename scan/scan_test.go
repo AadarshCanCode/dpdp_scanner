@@ -2,6 +2,7 @@ package scan
 
 import (
 	"context"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -127,5 +128,66 @@ func TestSubjectOverride(t *testing.T) {
 	}
 	if _, err := Run(context.Background(), conn, Options{SubjectTable: "nope"}); err == nil {
 		t.Fatal("unknown subject table should fail")
+	}
+}
+
+// A read-only database user must get the same data map as the owner. On
+// Postgres, information_schema hides constraints of tables the user does not
+// own, which once made read-only scans miss every primary and foreign key.
+// Runs only against Postgres (DPDP_TEST_DSN), as a user allowed to create roles.
+func TestReadOnlyUserSameMap(t *testing.T) {
+	dsn := os.Getenv("DPDP_TEST_DSN")
+	if !strings.HasPrefix(dsn, "postgres") {
+		t.Skip("needs DPDP_TEST_DSN pointing at Postgres")
+	}
+	ctx := context.Background()
+	owner, conn := scanDemo(t)
+
+	const role, pass = "dpdp_scan_ro_test", "ro-test"
+	for _, q := range []string{
+		`DO $$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '` + role + `') THEN
+			EXECUTE 'DROP OWNED BY ` + role + `'; EXECUTE 'DROP ROLE ` + role + `'; END IF; END $$`,
+		`CREATE ROLE ` + role + ` LOGIN PASSWORD '` + pass + `'`,
+		`GRANT USAGE ON SCHEMA public TO ` + role,
+		`GRANT SELECT ON ALL TABLES IN SCHEMA public TO ` + role,
+	} {
+		if _, err := conn.DB.ExecContext(ctx, q); err != nil {
+			t.Skipf("cannot create a read-only role here: %v", err)
+		}
+	}
+	t.Cleanup(func() {
+		conn.DB.ExecContext(ctx, `DROP OWNED BY `+role)
+		conn.DB.ExecContext(ctx, `DROP ROLE `+role)
+	})
+
+	u, err := url.Parse(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u.User = url.UserPassword(role, pass)
+	ro, err := db.Open(u.String(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ro.Close()
+	res, err := Run(ctx, ro, Options{})
+	if err != nil {
+		t.Fatalf("scan as read-only user: %v", err)
+	}
+	got := res.Map
+
+	if got.Subject != owner.Subject {
+		t.Errorf("subject: read-only %+v, owner %+v", got.Subject, owner.Subject)
+	}
+	if a, b := strings.Join(got.TableNames(), ","), strings.Join(owner.TableNames(), ","); a != b {
+		t.Fatalf("tables: read-only %s, owner %s", a, b)
+	}
+	for _, n := range owner.TableNames() {
+		if a, b := got.Describe(n), owner.Describe(n); a != b {
+			t.Errorf("%s link: read-only %q, owner %q", n, a, b)
+		}
+		if a, b := strings.Join(got.Tables[n].PrimaryKey, ","), strings.Join(owner.Tables[n].PrimaryKey, ","); a != b {
+			t.Errorf("%s primary key: read-only %q, owner %q", n, a, b)
+		}
 	}
 }

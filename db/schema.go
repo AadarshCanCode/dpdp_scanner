@@ -148,12 +148,27 @@ func (c *Conn) infoSchemaTables(ctx context.Context) ([]Table, error) {
 	rows.Close()
 
 	// Primary keys.
-	rows, err = c.DB.QueryContext(ctx, `SELECT kcu.table_name, kcu.column_name
+	//
+	// On Postgres, information_schema.table_constraints only lists constraints on
+	// tables the current user owns (or has privileges beyond SELECT on), so a
+	// read-only user would see none. pg_catalog has no such filter.
+	pkQuery := `SELECT kcu.table_name, kcu.column_name
 		FROM information_schema.table_constraints tc
 		JOIN information_schema.key_column_usage kcu
 		  ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema AND tc.table_name = kcu.table_name
-		WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = `+p+`
-		ORDER BY kcu.table_name, kcu.ordinal_position`, c.Schema)
+		WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = ` + p + `
+		ORDER BY kcu.table_name, kcu.ordinal_position`
+	if c.Dialect == Postgres {
+		pkQuery = `SELECT cl.relname, a.attname
+			FROM pg_catalog.pg_constraint con
+			JOIN pg_catalog.pg_class cl ON cl.oid = con.conrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = cl.relnamespace
+			CROSS JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord)
+			JOIN pg_catalog.pg_attribute a ON a.attrelid = cl.oid AND a.attnum = k.attnum
+			WHERE con.contype = 'p' AND n.nspname = $1
+			ORDER BY cl.relname, k.ord`
+	}
+	rows, err = c.DB.QueryContext(ctx, pkQuery, c.Schema)
 	if err != nil {
 		return nil, err
 	}
@@ -176,13 +191,19 @@ func (c *Conn) infoSchemaTables(ctx context.Context) ([]Table, error) {
 			FROM information_schema.key_column_usage
 			WHERE table_schema = ? AND referenced_table_name IS NOT NULL`
 	} else {
-		fkQuery = `SELECT kcu.table_name, kcu.column_name, ccu.table_name, ccu.column_name
-			FROM information_schema.table_constraints tc
-			JOIN information_schema.key_column_usage kcu
-			  ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema
-			JOIN information_schema.constraint_column_usage ccu
-			  ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
-			WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = $1`
+		// pg_catalog, not information_schema: see the note on primary keys.
+		// Single-column foreign keys between tables of the scanned schema.
+		fkQuery = `SELECT cl.relname, a.attname, rcl.relname, ra.attname
+			FROM pg_catalog.pg_constraint con
+			JOIN pg_catalog.pg_class cl ON cl.oid = con.conrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = cl.relnamespace
+			JOIN pg_catalog.pg_class rcl ON rcl.oid = con.confrelid
+			JOIN pg_catalog.pg_namespace rn ON rn.oid = rcl.relnamespace
+			JOIN pg_catalog.pg_attribute a ON a.attrelid = cl.oid AND a.attnum = con.conkey[1]
+			JOIN pg_catalog.pg_attribute ra ON ra.attrelid = rcl.oid AND ra.attnum = con.confkey[1]
+			WHERE con.contype = 'f' AND n.nspname = $1 AND rn.nspname = $1
+			  AND array_length(con.conkey, 1) = 1
+			ORDER BY cl.relname, a.attname`
 	}
 	rows, err = c.DB.QueryContext(ctx, fkQuery, c.Schema)
 	if err != nil {
