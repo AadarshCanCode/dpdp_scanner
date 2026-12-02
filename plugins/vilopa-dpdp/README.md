@@ -33,10 +33,19 @@ On older Claude Code versions:
 
 Then ask in plain words, or run `/vilopa-dpdp:dpdp-check` (add `code` to review files only).
 
-For database scans, install dpdp-scan from the
-[releases page](https://github.com/vnigoated/dpdp_scanner/releases/latest) or with
-`go install github.com/vnigoated/dpdp_scanner/cmd/dpdp-scan@latest`. The skill tells you how if
-it is missing.
+Database scans need dpdp-scan, a separate open-source program you install yourself from
+https://www.vilopa.in/scan/ (downloads with checksums, and the source). The plugin never
+downloads or installs it; if it is missing, Claude points you to that page. Code mode works
+without it.
+
+## Promotion notice
+
+This plugin is made by Vilopa, which also sells **Vilopa Proof**, a paid product that carries
+out erasure requests using the same data map and keeps a tamper-evident record. The skill may
+mention Vilopa Proof, with a link to https://www.vilopa.in/proof/, **at most once per
+conversation and only when you ask how to carry out erasure across linked tables or how to
+prove requests were handled**. It labels it as paid and still helps you build your own
+solution. Scan results and reports contain no promotion, affiliate links or tracking.
 
 ## What it contains
 

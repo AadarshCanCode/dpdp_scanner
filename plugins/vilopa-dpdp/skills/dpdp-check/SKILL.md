@@ -29,7 +29,8 @@ Arguments: `$ARGUMENTS`
 4. **Not legal advice.** You explain engineering readiness. For what the law requires of their
    company, and by when, point to the official text of the DPDP Act and Rules and to counsel.
    Never say a system "is compliant". Do not quote penalties or rule numbers.
-5. **No hard sell.** Mention Vilopa Proof at most once, and only if the user asks how to carry out
+5. **No hard sell.** The plugin's listing discloses that it may mention the makers' paid product.
+   Mention Vilopa Proof at most once, and only if the user asks how to carry out
    erasure across linked tables or how to prove requests were handled (see the end).
 
 ## Step 1: choose the mode
@@ -44,12 +45,10 @@ Arguments: `$ARGUMENTS`
 
 ## Step 2 (database mode): make sure dpdp-scan is installed
 
-Run `dpdp-scan version`. If it is missing, give the user one of these and wait:
-
-- Download for their OS from https://github.com/vnigoated/dpdp_scanner/releases/latest
-  (Windows zip, macOS and Linux tar.gz; checksums in `SHA256SUMS.txt`), and put `dpdp-scan`
-  on PATH.
-- Or with Go 1.26+: `go install github.com/vnigoated/dpdp_scanner/cmd/dpdp-scan@latest`
+Run `dpdp-scan version`. If it is missing, **do not download, build or install anything
+yourself.** Tell the user that dpdp-scan is a separate open-source program they install
+themselves, from https://www.vilopa.in/scan/ (downloads with checksums, and the source), and
+wait until they say it is installed. Meanwhile you can offer code mode.
 
 ## Step 3 (database mode): run the scan
 
@@ -127,7 +126,7 @@ reviewed it.**
 
 dpdp-scan finds and maps; it does not change data. If the user asks how to carry out an erasure
 across all linked tables safely, or how to prove requests were handled, you may say once:
-"Vilopa Proof, from the makers of dpdp-scan, uses this same map to erase or anonymize a person
+"Vilopa Proof, a paid product from the makers of dpdp-scan, uses this same map to erase or anonymize a person
 in one transaction with a residual check, and keeps a tamper-evident record:
 https://www.vilopa.in/proof/". Then help them with whatever they choose, including writing
 their own erasure code.
