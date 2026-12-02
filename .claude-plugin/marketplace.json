@@ -1,0 +1,16 @@
+{
+  "name": "vilopa",
+  "description": "Free tools from Vilopa for India's DPDP Act: find, map and erase personal data.",
+  "owner": {
+    "name": "vnigoated"
+  },
+  "plugins": [
+    {
+      "name": "vilopa-dpdp",
+      "description": "DPDP readiness check: find personal data in your database or code, see which tables an erasure request would miss, and fix the gaps. Uses the open-source dpdp-scan.",
+      "source": "./plugins/vilopa-dpdp",
+      "category": "security",
+      "homepage": "https://www.vilopa.in/scan/"
+    }
+  ]
+}

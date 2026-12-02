@@ -53,6 +53,30 @@ Useful flags: `--schema` (Postgres schema, default `public`), `--sample` (rows s
 per column, default 200), `--subject-table` / `--subject-key` (if the user table is
 not guessed correctly), `--json report.json`.
 
+## Use it with Claude
+
+This repo is also a Claude Code plugin marketplace. The `vilopa-dpdp` plugin adds a
+`dpdp-check` skill: ask Claude "is our database ready for DPDP?" and it runs dpdp-scan,
+explains the report in plain words, helps you review `datamap.yaml`, and suggests fixes in
+your code. With no database access it reviews your schema and migration files instead
+(Prisma, Drizzle, Django, Rails, SQL migrations and others).
+
+```
+/plugin install vilopa-dpdp --marketplace vnigoated/dpdp_scanner
+```
+
+On older Claude Code versions:
+
+```
+/plugin marketplace add vnigoated/dpdp_scanner
+/plugin install vilopa-dpdp@vilopa
+```
+
+Then ask in plain words, or run `/vilopa-dpdp:dpdp-check`. The skill never asks for or stores
+database passwords: if your database needs one, it gives you the commands to run in your own
+terminal and reads only the output files, which hold table and column names and counts, never
+values. The skill is in [`plugins/vilopa-dpdp`](plugins/vilopa-dpdp).
+
 ## What it detects
 
 | Category | How |

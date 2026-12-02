@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.1.0 (unreleased)
+## Unreleased
+
+- Claude Code plugin `vilopa-dpdp` with the `dpdp-check` skill: runs dpdp-scan and explains
+  the report, helps review `datamap.yaml`, and reviews schema and migration files when there is
+  no database access. Never handles database passwords or shows personal data values.
+
+## v0.1.0 (2026-12-02)
 
 First public version.
 

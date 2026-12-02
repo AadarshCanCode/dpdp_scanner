@@ -1,0 +1,12 @@
+{
+  "name": "vilopa-dpdp",
+  "description": "India DPDP readiness check for engineering teams: find personal data (Aadhaar, PAN, UPI, phone, email) in Postgres, MySQL or SQLite with the open-source dpdp-scan, see which tables an erasure request would miss, and fix the gaps. Works from schema and migration files when there is no database access.",
+  "version": "0.1.0",
+  "author": {
+    "name": "vnigoated"
+  },
+  "homepage": "https://www.vilopa.in/scan/",
+  "repository": "https://github.com/vnigoated/dpdp_scanner",
+  "license": "Apache-2.0",
+  "keywords": ["dpdp", "privacy", "personal-data", "pii", "erasure", "india", "compliance", "postgres", "mysql"]
+}
