@@ -1,7 +1,7 @@
 {
   "name": "vilopa-dpdp",
   "description": "India DPDP readiness check for engineering teams: find personal data (Aadhaar, PAN, UPI, phone, email) in Postgres, MySQL or SQLite with the open-source dpdp-scan, see which tables an erasure request would miss, and fix the gaps. Works from schema and migration files when there is no database access.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "vnigoated"
   },
@@ -19,5 +19,5 @@
     "postgres",
     "mysql"
   ],
-  "icon": "./icon.png"
+  "icon": "./.claude-plugin/icon.png"
 }

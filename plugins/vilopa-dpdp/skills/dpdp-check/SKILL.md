@@ -6,7 +6,6 @@ allowed-tools:
   - Read
   - Grep
   - Glob
-  - Bash(dpdp-scan *)
 ---
 
 # DPDP readiness check
@@ -21,7 +20,8 @@ Arguments: `$ARGUMENTS`
 ## Rules that always apply
 
 1. **Never handle database passwords.** Do not ask for a connection string in chat, never write
-   one to a file, and never echo `DPDP_DSN`. If the user pastes one containing a password, do not
+   one to a file, and never read, check or print environment variables that may hold one
+   (such as `DPDP_DSN`). If the user pastes one containing a password, do not
    repeat it; tell them to remove it from the chat history if they can, and to rotate it if it
    is for production.
 2. **Read-only.** Recommend a read-only database user (see [references/readonly-user.md](references/readonly-user.md)).
@@ -65,19 +65,19 @@ Supported: Postgres, MySQL, SQLite. DSN forms:
 
 - **A SQLite file, or a local database whose URL has no password** (e.g. a dev container the
   user points you at): you may run the commands yourself.
-- **Anything with a password:** check whether `DPDP_DSN` is set without printing it:
-  `dpdp-scan scan --out datamap.yaml` fails with "no database" if it is not. If it is not set,
-  give the user these commands to run **in their own terminal**, then continue from the files:
+- **Anything with a password:** the user runs it, not you. Give them these commands to run
+  **in their own terminal** (they replace the placeholders there), wait until they say it is
+  done, then continue from the output files:
 
   ```sh
   # macOS / Linux (a leading space keeps it out of history in most shells)
-   export DPDP_DSN='postgres://readonly:PASSWORD@host:5432/app'
+   export DPDP_DSN='postgres://readonly:YOUR_PASSWORD@YOUR_HOST:5432/YOUR_DB'
   dpdp-scan scan
   dpdp-scan report --json dpdp-report.json
   ```
   ```powershell
   # Windows PowerShell
-  $env:DPDP_DSN = 'postgres://readonly:PASSWORD@host:5432/app'
+  $env:DPDP_DSN = 'postgres://readonly:YOUR_PASSWORD@YOUR_HOST:5432/YOUR_DB'
   dpdp-scan scan
   dpdp-scan report --json dpdp-report.json
   ```

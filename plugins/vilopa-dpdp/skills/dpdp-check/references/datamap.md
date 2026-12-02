@@ -56,7 +56,8 @@ tables:
 4. **columns**: remove ones that are not personal data (e.g. a `status` column the scanner
    flagged by name); add ones it missed. `source` says how it was found (`name`, `values`,
    `values+name`, `free_text`); `match` is the share of sampled values that matched.
-5. Run `dpdp-scan map check` (add `DPDP_DSN` to also confirm every table and column exists).
+5. Run `dpdp-scan map check`. To also confirm every table and column exists in the database,
+   the user runs it in their own terminal with their connection set, as in the main skill.
    It prints the erase order (children before parents) and the map's sha256.
 6. Only then, and only if the user agrees, set `confirmed: true`.
 

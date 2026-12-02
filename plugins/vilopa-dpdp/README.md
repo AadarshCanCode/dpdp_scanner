@@ -41,8 +41,8 @@ it is missing.
 ## What it contains
 
 One skill, `dpdp-check` (Markdown instructions and reference notes). The plugin ships no code,
-no hooks, no MCP servers and no mods. It may run only the `dpdp-scan` command, plus Claude's
-read and search tools, without asking.
+no hooks, no MCP servers and no mods. It pre-approves only Claude's read and search tools;
+Claude asks you before running `dpdp-scan` or anything else.
 
 ## Data it sends
 

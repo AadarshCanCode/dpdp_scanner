@@ -5,7 +5,7 @@ The user (or their DBA) runs these, not you. Replace the names and use a generat
 ## Postgres
 
 ```sql
-CREATE ROLE dpdp_scan LOGIN PASSWORD 'generated-password';
+CREATE ROLE dpdp_scan LOGIN PASSWORD 'YOUR_GENERATED_PASSWORD';
 GRANT CONNECT ON DATABASE app TO dpdp_scan;
 GRANT USAGE ON SCHEMA public TO dpdp_scan;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO dpdp_scan;
