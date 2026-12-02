@@ -65,12 +65,19 @@ func Open(dsn, schema string) (*Conn, error) {
 	)
 	switch {
 	case strings.HasPrefix(dsn, "postgres://"), strings.HasPrefix(dsn, "postgresql://"):
-		driver, src, c.Dialect = "pgx", dsn, Postgres
+		clean, urlSchema, err := cleanPostgres(dsn)
+		if err != nil {
+			return nil, err
+		}
+		driver, src, c.Dialect = "pgx", clean, Postgres
 		c.Schema = schema
+		if c.Schema == "" {
+			c.Schema = urlSchema
+		}
 		if c.Schema == "" {
 			c.Schema = "public"
 		}
-	case strings.HasPrefix(dsn, "mysql://"):
+	case strings.HasPrefix(dsn, "mysql://"), strings.HasPrefix(dsn, "mysql2://"), strings.HasPrefix(dsn, "mariadb://"):
 		u, err := url.Parse(dsn)
 		if err != nil {
 			return nil, fmt.Errorf("bad mysql DSN: %w", err)
@@ -84,7 +91,15 @@ func Open(dsn, schema string) (*Conn, error) {
 		if dbname == "" {
 			return nil, fmt.Errorf("mysql DSN needs a database name, e.g. mysql://user:pass@host:3306/shop")
 		}
-		q := u.Query()
+		in, q := u.Query(), url.Values{}
+		for k, v := range in {
+			if mysqlParams[k] {
+				q[k] = v
+			}
+		}
+		if tls := mysqlTLS(in); tls != "" {
+			q.Set("tls", tls)
+		}
 		q.Set("parseTime", "true")
 		src = fmt.Sprintf("%s:%s@tcp(%s)/%s?%s", u.User.Username(), pass, host, dbname, q.Encode())
 		driver, c.Dialect, c.Schema = "mysql", MySQL, dbname

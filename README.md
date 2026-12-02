@@ -36,7 +36,22 @@ dpdp-scan report --dsn sqlite://demo.db # writes dpdp-readiness-report.html
 
 ## Run it on your database
 
-Use a **read-only** database user. Put the connection string in `DPDP_DSN` so the
+**Easiest: point it at your app's `.env` file.** It already holds the connection, so you
+don't type a password:
+
+```sh
+cd my-app
+dpdp-scan report --env-file .env
+```
+
+It uses `DATABASE_URL` (or `DIRECT_URL`, `POSTGRES_URL`, `MYSQL_URL` and similar), or
+separate `DB_HOST` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` variables (Laravel, Django,
+`PG*`, `MYSQL_*`). It prints only the variable names it used. Settings meant for your app's
+own library, such as Prisma's `?schema=`, `?pgbouncer=true` or `?connection_limit=`, are
+handled; `mysql2://` and `mariadb://` URLs work too.
+
+Your app's own database user can usually write. For production, prefer a **read-only**
+user (dpdp-scan only reads either way). Put its connection string in `DPDP_DSN` so the
 password stays out of your shell history:
 
 ```sh

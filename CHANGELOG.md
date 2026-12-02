@@ -6,6 +6,14 @@
   foreign keys, so it could not find the user table or any links. Keys are now read from
   `pg_catalog`, which shows them for every table the user can read. Scans as the owner are
   unchanged. MySQL was not affected. New test: a read-only scan must match the owner's.
+- New: `--env-file .env` reads the database connection from your app's `.env`
+  (`DATABASE_URL` and similar, or `DB_HOST`/`DB_USER`/`DB_PASSWORD`/`DB_NAME`). Prints only
+  the variable names it used.
+- Fix: connection URLs copied from apps failed to connect when they carried settings for
+  the app's own library: Prisma's `?schema=` (now used as the Postgres schema),
+  `?pgbouncer=true` (now uses the simple protocol, as PgBouncer needs), `?connection_limit=`,
+  `?pool_timeout=`. MySQL SSL settings (`sslaccept=strict`, `ssl-mode=REQUIRED`, `ssl=true`)
+  are translated; `mysql2://` and `mariadb://` URLs are accepted.
 
 - Claude Code plugin `vilopa-dpdp` with the `dpdp-check` skill: runs dpdp-scan and explains
   the report, helps review `datamap.yaml`, and reviews schema and migration files when there is

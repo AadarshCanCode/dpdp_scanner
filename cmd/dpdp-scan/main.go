@@ -33,8 +33,14 @@ Usage:
   dpdp-scan scan      --dsn DSN [--out datamap.yaml] [--sample 200] [--subject-table T --subject-key K]
   dpdp-scan report    --dsn DSN [--out dpdp-readiness-report.html] [--json report.json] [--map datamap.yaml]
   dpdp-scan map check [--map datamap.yaml] [--dsn DSN]
+  (every command that connects also takes --env-file .env instead of --dsn)
   dpdp-scan demo-db   [--dsn sqlite://demo.db] [--reset]
   dpdp-scan version
+
+Easiest: point it at your app's .env file, which already holds the connection:
+  dpdp-scan scan --env-file .env
+It uses DATABASE_URL (or DIRECT_URL, POSTGRES_URL, MYSQL_URL...) or DB_HOST/DB_USER/
+DB_PASSWORD/DB_NAME. Prisma-style settings such as ?schema= and ?pgbouncer= are handled.
 
 DSN formats (or set DPDP_DSN instead of --dsn, to keep passwords out of shell history):
   postgres://user:pass@host:5432/db?sslmode=disable
@@ -80,21 +86,30 @@ func main() {
 }
 
 type common struct {
-	dsn, schema, mapPath string
+	dsn, schema, mapPath, envFile string
 }
 
 func addCommon(fs *flag.FlagSet, c *common) {
 	fs.StringVar(&c.dsn, "dsn", "", "database URL (or env DPDP_DSN)")
 	fs.StringVar(&c.schema, "schema", "", "Postgres schema (default public)")
 	fs.StringVar(&c.mapPath, "map", "datamap.yaml", "data map file")
+	fs.StringVar(&c.envFile, "env-file", "", "read the database connection from this .env file (DATABASE_URL or DB_HOST/DB_USER/...)")
 }
 
 func (c *common) open() (*db.Conn, error) {
+	if c.dsn == "" && c.envFile != "" {
+		dsn, from, err := db.DSNFromEnvFile(c.envFile)
+		if err != nil {
+			return nil, err
+		}
+		fmt.Fprintf(os.Stderr, "Using the database connection in %s (%s).\n", c.envFile, from)
+		c.dsn = dsn
+	}
 	if c.dsn == "" {
 		c.dsn = os.Getenv("DPDP_DSN")
 	}
 	if c.dsn == "" {
-		return nil, errors.New("no database: pass --dsn or set DPDP_DSN")
+		return nil, errors.New("no database: pass --env-file .env, --dsn, or set DPDP_DSN")
 	}
 	return db.Open(c.dsn, c.schema)
 }
@@ -298,7 +313,7 @@ func cmdMapCheck(ctx context.Context, args []string) error {
 	}
 	sum := sha256.Sum256(b)
 	fmt.Println("\nmap sha256:", hex.EncodeToString(sum[:]))
-	if c.dsn != "" || os.Getenv("DPDP_DSN") != "" {
+	if c.dsn != "" || c.envFile != "" || os.Getenv("DPDP_DSN") != "" {
 		conn, err := c.open()
 		if err != nil {
 			return err
