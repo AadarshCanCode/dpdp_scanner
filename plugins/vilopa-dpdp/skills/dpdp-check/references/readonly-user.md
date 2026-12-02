@@ -28,5 +28,16 @@ Scan a copy of the file, not the live one.
 
 ## Afterwards
 
-Drop the user when done (`DROP ROLE dpdp_scan;` / `DROP USER 'dpdp_scan'@'%';`) or keep it for
-regular re-scans.
+Drop the user when done, or keep it for regular re-scans.
+
+Postgres (a role with grants cannot be dropped until they are revoked; managed services such
+as Supabase also refuse `DROP OWNED BY` for another role, so revoke explicitly):
+
+```sql
+REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM dpdp_scan;
+REVOKE USAGE ON SCHEMA public FROM dpdp_scan;
+REVOKE CONNECT ON DATABASE app FROM dpdp_scan;
+DROP ROLE dpdp_scan;
+```
+
+MySQL: `DROP USER 'dpdp_scan'@'%';`
