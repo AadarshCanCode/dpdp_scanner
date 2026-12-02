@@ -2,10 +2,6 @@
 name: dpdp-check
 description: Check a project for India DPDP readiness. Finds where personal data (emails, phone numbers, Aadhaar, PAN, UPI IDs, card numbers, addresses) is stored, whether every table links back to a user so an erasure request can reach it, and what to fix. Runs the free open-source dpdp-scan tool against a Postgres, MySQL or SQLite database, or reviews schema and migration files when there is no database access. Use when the user asks about DPDP, the Digital Personal Data Protection Act, personal data mapping, PII discovery, data erasure or deletion requests, or "where do we store user data".
 argument-hint: "[optional: database to scan, or 'code' to review schema files only]"
-allowed-tools:
-  - Read
-  - Grep
-  - Glob
 ---
 
 # DPDP readiness check
